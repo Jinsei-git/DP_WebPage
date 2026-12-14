@@ -1,0 +1,2173 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="figure">
+  <title>ECサイトにおけるエコラベル表示の視覚的注意と支払意思額｜卒業論文ビジュアル解説</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400&family=Noto+Sans+JP:wght@400;500;700;800&family=Noto+Serif+JP:wght@400;500;700&family=Roboto+Mono:wght@400;500;700&family=Schibsted+Grotesk:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Figure) */
+      --background: #ffffff;
+      --surface-container-low: #f7f7f7;
+      --surface-container: #f2f2f2;
+      --surface-container-high: #ececec;
+
+      /* Ink */
+      --on-surface: #121212;
+      --on-surface-variant: #5f5f5f;
+
+      /* Rules */
+      --outline: #8a8a8a;
+      --outline-variant: #e3e3e3;
+
+      /* Accents */
+      --primary: #121212;
+      --on-primary: #ffffff;
+      --primary-container: #e8e8e8;
+      --on-primary-container: #121212;
+      --secondary: #1f5fa8;
+      --tertiary: #b43c0b;
+      --error: #b42318;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #e8590c;
+      --data-2: #2f6db5;
+      --data-3: #1b8a6b;
+      --data-4: #8e5bb5;
+      --data-context: #c4c4c4;
+
+      /* Fonts (Non-Latin Japanese first where required) */
+      --font-headline: 'Noto Sans JP', 'Schibsted Grotesk', sans-serif;
+      --font-body: 'Noto Serif JP', 'Newsreader', serif;
+      --font-label: 'Roboto Mono', 'Noto Sans JP', monospace;
+
+      /* Shape */
+      --rounded: 0.25rem;
+      --rounded-lg: 0;
+      --rounded-full: 0.25rem;
+
+      /* Style effects */
+      --ink-rule: 1px solid var(--on-surface);
+      --hairline: 1px solid var(--outline-variant);
+      --grid-dash: 2 3;
+      --story-stroke: 3px;
+      --compare-stroke: 2px;
+      --context-stroke: 1.4px;
+      --bar-height: 6px;
+      --highlight-1: linear-gradient(transparent 60%, color-mix(in srgb, var(--data-1) 15%, var(--background)) 60%);
+      --highlight-2: linear-gradient(transparent 60%, color-mix(in srgb, var(--data-2) 15%, var(--background)) 60%);
+      --highlight-3: linear-gradient(transparent 60%, color-mix(in srgb, var(--data-3) 14%, var(--background)) 60%);
+
+      /* Shared tokens */
+      --positive: #1b8a6b;
+      --warning: #b45309;
+      --focus: #1f5fa8;
+
+      /* Narrative Type Scale */
+      --display-size: clamp(2rem, 1.35rem + 2.8vw, 3.25rem);
+      --headline-size: clamp(1.5rem, 1.15rem + 1.4vw, 2.15rem);
+      --subhead-size: clamp(1.125rem, 1.02rem + 0.45vw, 1.35rem);
+      --body-size: clamp(1.02rem, 0.98rem + 0.2vw, 1.125rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.12vw, 0.8125rem);
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 5.5rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+
+      /* Derived structural tokens */
+      --eco-tint: color-mix(in srgb, var(--data-3) 10%, var(--background));
+      --eco-border: color-mix(in srgb, var(--data-3) 40%, var(--background));
+      --story-tint: color-mix(in srgb, var(--data-1) 8%, var(--background));
+      --compare-tint: color-mix(in srgb, var(--data-2) 8%, var(--background));
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { overflow-x: clip; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.72;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-2xl);
+      padding: var(--space-xl) var(--space-lg) var(--space-3xl);
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Reading column vs wide figure breakouts */
+    .prose-col {
+      max-width: 66ch;
+    }
+    .wide-block {
+      width: 100%;
+    }
+
+    /* Typography roles */
+    .kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      color: var(--tertiary);
+      display: inline-block;
+      margin-bottom: var(--space-sm);
+    }
+    .kicker-latin {
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    h1.display-title {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 800;
+      line-height: 1.18;
+      letter-spacing: -0.02em;
+      margin: 0 0 var(--space-md);
+      color: var(--on-surface);
+    }
+    .deck {
+      font-family: var(--font-body);
+      font-size: var(--subhead-size);
+      color: var(--on-surface-variant);
+      line-height: 1.6;
+      margin: 0 0 var(--space-lg);
+      max-width: 62ch;
+    }
+    .byline-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm) var(--space-lg);
+      padding: var(--space-sm) 0;
+      border-top: var(--hairline);
+      border-bottom: var(--ink-rule);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      margin-bottom: var(--space-lg);
+    }
+    .byline-row strong {
+      color: var(--on-surface);
+      font-weight: 500;
+    }
+
+    /* Chapter index bar */
+    .chapter-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-xl);
+    }
+    .chapter-link {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      text-decoration: none;
+      font-family: var(--font-headline);
+      font-size: var(--label-size);
+      font-weight: 600;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .chapter-link:hover {
+      background: var(--surface-container-high);
+      border-color: var(--outline);
+    }
+    .chapter-link .num {
+      font-family: var(--font-label);
+      color: var(--tertiary);
+      font-weight: 700;
+    }
+
+    /* Section headings */
+    .section-block {
+      padding-top: var(--space-xl);
+      border-top: var(--hairline);
+    }
+    .section-head {
+      margin-bottom: var(--space-lg);
+    }
+    .section-meta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      letter-spacing: 0.04em;
+      margin-bottom: var(--space-xs);
+    }
+    h2.section-title {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 700;
+      line-height: 1.25;
+      letter-spacing: -0.015em;
+      margin: 0 0 var(--space-sm);
+      color: var(--on-surface);
+    }
+    h3.sub-title {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 700;
+      line-height: 1.35;
+      margin: var(--space-xl) 0 var(--space-sm);
+      color: var(--on-surface);
+    }
+    p {
+      margin: 0 0 var(--space-md);
+    }
+    p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Color-keyed text highlights */
+    .hl-1 {
+      background: var(--highlight-1);
+      color: var(--tertiary);
+      font-weight: 600;
+      padding: 0 var(--space-xs);
+    }
+    .hl-2 {
+      background: var(--highlight-2);
+      color: var(--secondary);
+      font-weight: 600;
+      padding: 0 var(--space-xs);
+    }
+    .hl-3 {
+      background: var(--highlight-3);
+      color: var(--data-3);
+      font-weight: 600;
+      padding: 0 var(--space-xs);
+    }
+
+    /* Ink-ruled stat blocks */
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-lg);
+      margin: var(--space-lg) 0 var(--space-md);
+    }
+    .stat {
+      border-top: var(--ink-rule);
+      padding-top: var(--space-sm);
+      border-radius: var(--rounded-lg);
+    }
+    .stat-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      margin-bottom: var(--space-xs);
+    }
+    .figure-value {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      color: var(--on-surface);
+    }
+    .stat-num {
+      font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.35rem);
+      line-height: 1.1;
+      margin-bottom: var(--space-xs);
+    }
+    .stat-delta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--tertiary);
+      font-weight: 500;
+    }
+    .stat-delta.compare {
+      color: var(--secondary);
+    }
+    .stat-delta.neutral {
+      color: var(--on-surface-variant);
+    }
+    .stat-bar {
+      height: var(--bar-height);
+      background: var(--surface-container-high);
+      margin-top: var(--space-sm);
+    }
+    .stat-bar > span {
+      display: block;
+      height: 100%;
+      background: var(--data-1);
+      transition: width var(--dur-long) var(--ease-out);
+    }
+    .stat-bar > span.compare {
+      background: var(--data-2);
+    }
+
+    /* Callouts & aside panels */
+    .aside-panel {
+      background: var(--surface-container-low);
+      border-left: 3px solid var(--on-surface);
+      padding: var(--space-md) var(--space-lg);
+      margin: var(--space-lg) 0;
+    }
+    .aside-panel.story {
+      border-left-color: var(--data-1);
+    }
+    .aside-panel.compare {
+      border-left-color: var(--data-2);
+    }
+    .aside-title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--body-size);
+      margin: 0 0 var(--space-xs);
+      color: var(--on-surface);
+    }
+
+    /* 3-column theory & factor grids */
+    .tri-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: var(--space-lg);
+      margin: var(--space-lg) 0;
+    }
+    .rule-card {
+      border-top: var(--ink-rule);
+      padding-top: var(--space-md);
+    }
+    .rule-card-num {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--tertiary);
+      font-weight: 700;
+      margin-bottom: var(--space-xs);
+    }
+    .rule-card-title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1.05rem;
+      margin: 0 0 var(--space-xs);
+    }
+    .rule-card-sub {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      margin-bottom: var(--space-sm);
+    }
+    .rule-card p {
+      font-size: 0.96rem;
+      line-height: 1.62;
+      color: var(--on-surface);
+    }
+
+    /* Chart furniture */
+    .chart-figure {
+      margin: var(--space-xl) 0;
+      padding: var(--space-md) 0;
+      border-top: var(--ink-rule);
+      border-bottom: var(--hairline);
+    }
+    .chart-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-md);
+      margin-bottom: var(--space-md);
+    }
+    .chart-title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--subhead-size);
+      line-height: 1.3;
+      margin: 0 0 var(--space-xs);
+    }
+    .chart-sub {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+    .chart-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    .seg-btn {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline);
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--label-size);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .seg-btn:hover {
+      background: var(--surface-container-high);
+    }
+    .seg-btn[aria-pressed="true"],
+    .seg-btn.active {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .chart-wrap {
+      width: 100%;
+      min-height: 280px;
+      overflow-x: auto;
+    }
+    .chart-wrap svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    .source-line {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      margin-top: var(--space-sm);
+    }
+
+    /* SVG classes (Figure) */
+    .gridline {
+      stroke: var(--outline-variant);
+      stroke-width: 1;
+      stroke-dasharray: var(--grid-dash);
+    }
+    .baseline {
+      stroke: var(--on-surface);
+      stroke-width: 1.25;
+    }
+    .axis-label {
+      font-family: var(--font-label);
+      font-size: 11px;
+      fill: var(--on-surface-variant);
+    }
+    .series-context {
+      stroke: var(--data-context);
+      stroke-width: var(--context-stroke);
+      fill: none;
+    }
+    .series-compare {
+      stroke: var(--data-2);
+      stroke-width: var(--compare-stroke);
+      fill: none;
+    }
+    .series-story {
+      stroke: var(--data-1);
+      stroke-width: var(--story-stroke);
+      fill: none;
+      stroke-linejoin: round;
+      stroke-linecap: round;
+    }
+    .label-story {
+      fill: var(--tertiary);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: 12px;
+    }
+    .label-compare {
+      fill: var(--secondary);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: 12px;
+    }
+    .label-ink {
+      fill: var(--on-surface);
+      font-family: var(--font-label);
+      font-weight: 500;
+      font-size: 12px;
+    }
+
+    /* Interactive Experiment Simulator */
+    .sim-shell {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: var(--space-xl);
+      background: var(--surface-container-low);
+      border-top: var(--ink-rule);
+      border-bottom: var(--ink-rule);
+      padding: var(--space-lg);
+      margin: var(--space-xl) 0;
+    }
+    .sim-controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      margin-bottom: var(--space-md);
+      align-items: end;
+    }
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .control-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--on-surface-variant);
+    }
+    .btn-group {
+      display: inline-flex;
+      gap: var(--space-sm);
+    }
+    .sim-screen {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      min-height: 250px;
+      background: var(--surface-container-high);
+      border: 1px solid var(--outline);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      padding: var(--space-md);
+      gap: var(--space-md);
+      overflow: hidden;
+    }
+    .sim-screen-meta {
+      position: absolute;
+      top: var(--space-xs);
+      left: var(--space-sm);
+      font-family: var(--font-label);
+      font-size: 11px;
+      color: var(--on-surface-variant);
+    }
+    .sim-product-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: var(--background);
+      border: var(--hairline);
+      padding: var(--space-md);
+      position: relative;
+    }
+    .sim-product-box {
+      width: 58%;
+      height: 68%;
+      border: 1px solid var(--outline-variant);
+      background: var(--surface-container-low);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      padding: var(--space-sm);
+      text-align: center;
+    }
+    .sim-product-tag {
+      font-family: var(--font-label);
+      font-size: 11px;
+      color: var(--on-surface-variant);
+    }
+    .sim-right-col {
+      display: grid;
+      grid-template-rows: 1fr auto 1fr;
+      gap: var(--space-sm);
+      position: relative;
+    }
+    .sim-product-title {
+      align-self: center;
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 0.95rem;
+      line-height: 1.35;
+      padding: var(--space-xs) var(--space-sm);
+      border-left: 2px solid var(--on-surface);
+      background: var(--background);
+    }
+    .sim-slot {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      min-height: 76px;
+    }
+    .eco-badge {
+      width: 100%;
+      background: var(--eco-tint);
+      border: 1.5px solid var(--data-3);
+      border-radius: var(--rounded);
+      padding: var(--space-sm);
+      transition: opacity var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out);
+      position: relative;
+    }
+    .eco-badge.hidden-slot {
+      display: none;
+    }
+    .eco-badge.popup-waiting {
+      opacity: 0.12;
+      transform: scale(0.96);
+    }
+    .eco-badge.popup-active {
+      opacity: 1;
+      transform: scale(1);
+      box-shadow: 0 0 0 2px var(--data-1);
+    }
+    .eco-badge-head {
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 0.85rem;
+      color: var(--data-3);
+    }
+    .eco-badge-desc {
+      margin-top: var(--space-xs);
+      font-family: var(--font-body);
+      font-size: 0.72rem;
+      line-height: 1.45;
+      color: var(--on-surface);
+    }
+    .aoi-frame {
+      position: absolute;
+      inset: -6px;
+      border: 2px dashed var(--data-1);
+      pointer-events: none;
+      display: none;
+    }
+    .aoi-frame.visible {
+      display: block;
+    }
+    .aoi-tag {
+      position: absolute;
+      top: -16px;
+      right: 0;
+      background: var(--data-1);
+      color: var(--on-primary);
+      font-family: var(--font-label);
+      font-size: 10px;
+      padding: 0.1rem var(--space-xs);
+    }
+    .gaze-dot {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--data-1);
+      opacity: 0.8;
+      pointer-events: none;
+      display: none;
+    }
+    .gaze-dot.visible {
+      display: block;
+    }
+    .sim-timeline-bar {
+      margin-top: var(--space-sm);
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .sim-track {
+      flex: 1;
+      height: 8px;
+      background: var(--surface-container-high);
+      position: relative;
+      border: var(--hairline);
+    }
+    .sim-progress {
+      height: 100%;
+      width: 0%;
+      background: var(--data-1);
+      transition: width 80ms linear;
+    }
+    .sim-readout {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+      background: var(--background);
+      border: var(--hairline);
+      padding: var(--space-md);
+    }
+    .sim-cond-name {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--tertiary);
+      font-weight: 700;
+      border-bottom: var(--hairline);
+      padding-bottom: var(--space-xs);
+    }
+    .sim-metrics-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-md);
+    }
+    .sim-metric-box {
+      border-top: var(--ink-rule);
+      padding-top: var(--space-xs);
+    }
+    .sim-metric-label {
+      font-family: var(--font-label);
+      font-size: 11px;
+      color: var(--on-surface-variant);
+    }
+    .sim-metric-val {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: 1.35rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+    }
+    .sim-metric-note {
+      font-family: var(--font-label);
+      font-size: 11px;
+      color: var(--on-surface-variant);
+    }
+
+    /* Tables (Figure rules: no vertical lines, no zebra, ink header rule) */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      margin: var(--space-lg) 0;
+    }
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.94rem;
+    }
+    table.data-table thead th {
+      text-align: left;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--on-surface-variant);
+      border-bottom: 2px solid var(--on-surface);
+      padding: var(--space-sm) var(--space-sm);
+      white-space: nowrap;
+    }
+    table.data-table thead th.num,
+    table.data-table tbody td.num {
+      text-align: right;
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+    }
+    table.data-table tbody td {
+      padding: var(--space-sm) var(--space-sm);
+      border-bottom: var(--hairline);
+      vertical-align: top;
+    }
+    .verdict-chip {
+      display: inline-block;
+      padding: 0.125rem var(--space-sm);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .verdict-support {
+      background: var(--story-tint);
+      color: var(--tertiary);
+    }
+    .verdict-partial {
+      background: var(--compare-tint);
+      color: var(--secondary);
+    }
+    .verdict-reject {
+      background: var(--surface-container);
+      color: var(--on-surface-variant);
+    }
+
+    /* Collapsible details for robustness/secondary detail */
+    details.sec-details {
+      border-top: var(--hairline);
+      border-bottom: var(--hairline);
+      padding: var(--space-sm) 0;
+      margin: var(--space-md) 0;
+    }
+    details.sec-details summary {
+      cursor: pointer;
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--body-size);
+      color: var(--on-surface);
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      list-style: none;
+    }
+    details.sec-details summary::-webkit-details-marker {
+      display: none;
+    }
+    details.sec-details summary::after {
+      content: '＋ 展開する';
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--secondary);
+      font-weight: 500;
+    }
+    details.sec-details[open] summary::after {
+      content: '− 閉じる';
+    }
+    .details-body {
+      padding-top: var(--space-sm);
+    }
+
+    /* Numbered list for limitations & implications */
+    .indexed-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+      gap: var(--space-md) var(--space-xl);
+      margin: var(--space-lg) 0;
+    }
+    .indexed-item {
+      display: grid;
+      grid-template-columns: 2.2rem minmax(0, 1fr);
+      gap: var(--space-sm);
+      border-top: var(--hairline);
+      padding-top: var(--space-sm);
+    }
+    .indexed-num {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      color: var(--tertiary);
+      padding-top: 0.125rem;
+    }
+    .indexed-title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 0.98rem;
+      margin: 0 0 0.125rem;
+    }
+    .indexed-desc {
+      font-size: 0.92rem;
+      color: var(--on-surface-variant);
+      line-height: 1.55;
+      margin: 0;
+    }
+
+    /* Timeline strip for trial flow */
+    .phase-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-md);
+      margin: var(--space-lg) 0;
+    }
+    .phase-box {
+      background: var(--surface-container-low);
+      border-top: 2px solid var(--on-surface);
+      padding: var(--space-md);
+    }
+    .phase-box.focal {
+      border-top-color: var(--data-1);
+    }
+    .phase-time {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--tertiary);
+      font-weight: 700;
+      margin-bottom: var(--space-xs);
+    }
+
+    /* Conclusion summary block */
+    .conclusion-box {
+      background: var(--surface-container-low);
+      border-top: 3px solid var(--on-surface);
+      border-bottom: var(--ink-rule);
+      padding: var(--space-xl) var(--space-lg);
+      margin: var(--space-lg) 0;
+    }
+
+    footer.doc-footer {
+      border-top: var(--ink-rule);
+      padding-top: var(--space-lg);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 860px) {
+      .sim-shell {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md);
+        gap: var(--space-xl);
+      }
+      .sim-shell {
+        padding: var(--space-md);
+      }
+      .sim-screen {
+        aspect-ratio: auto;
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .sim-metrics-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+
+    <!-- HEADER / HOOK -->
+    <header>
+      <span class="kicker kicker-latin">KYUSHU UNIVERSITY · GRADUATION THESIS VISUAL EXPLAINER · 2027</span>
+      <h1 class="display-title">よく見られるエコラベルが、<br>高く評価されるとは限らない</h1>
+      <p class="deck">
+        ECサイトの商品ページにおいて、エコラベルの「配置・情報密度・提示方法」が消費者の視覚的注意（視線）と支払意思額（WTP）に与える影響を検証したアイトラッキング実験の全章解説。
+      </p>
+      <div class="byline-row">
+        <span>著者: <strong>Jinsei Koresawa</strong>（九州大学共創学部）</span>
+        <span>主指導教員: <strong>Johan Lauwereyns</strong></span>
+        <span>副指導教員: <strong>Akinori Kitsuki</strong></span>
+        <span>実験データ: N = 24（180商品ページ / 計4,319試行）</span>
+      </div>
+
+      <nav class="chapter-nav" aria-label="論文チャプター目次">
+        <a class="chapter-link" href="#ch1"><span class="num">01</span>序論・理論</a>
+        <a class="chapter-link" href="#ch2"><span class="num">02</span>実験手法</a>
+        <a class="chapter-link" href="#ch-sim"><span class="num">★</span>実験画面シミュレーター</a>
+        <a class="chapter-link" href="#ch3"><span class="num">03</span>視線・WTP分析結果</a>
+        <a class="chapter-link" href="#ch3-survey"><span class="num">03b</span>アンケート・頑健性</a>
+        <a class="chapter-link" href="#ch4"><span class="num">04</span>考察・実務提言</a>
+        <a class="chapter-link" href="#ch5-6"><span class="num">05–06</span>今後の展望・結論</a>
+      </nav>
+
+      <!-- 4 Key Headline Metrics -->
+      <div class="stat-grid" aria-label="本研究の4つの核心的数値">
+        <div class="stat">
+          <div class="stat-label">ラベルへの視線到達率（全ラベル試行）</div>
+          <div class="figure-value stat-num">約27%</div>
+          <div class="stat-delta neutral">825 / 3,113試行で注視（約73%は直接注視なし）</div>
+          <div class="stat-bar"><span style="width: 27%;"></span></div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">ラベル表示によるWTP上昇（vs なし）</div>
+          <div class="figure-value stat-num">+17.0円</div>
+          <div class="stat-delta">約+5.1%上昇（331.8円 → 348.8円, p &lt; .001）</div>
+          <div class="stat-bar"><span style="width: 51%;"></span></div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">注意とWTPの「逆転現象」（情報密度）</div>
+          <div class="figure-value stat-num">+8.2円</div>
+          <div class="stat-delta compare">注視はDetailedが1.5倍多いが、WTPはSimpleが高い</div>
+          <div class="stat-bar"><span class="compare" style="width: 68%;"></span></div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">試行レベルの「注視 → WTP」関連</div>
+          <div class="figure-value stat-num">有意差なし</div>
+          <div class="stat-delta neutral">注視有無・時間ともWTPを直接予測せず（TOST確認）</div>
+          <div class="stat-bar"><span style="width: 8%;"></span></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- CHAPTER 1: INTRODUCTION -->
+    <section id="ch1" class="section-block">
+      <div class="section-head prose-col">
+        <div class="section-meta">CHAPTER 1 · INTRODUCTION</div>
+        <h2 class="section-title">環境意識はあっても買わない「グリーン・ギャップ」をUI設計で越えられるか</h2>
+      </div>
+
+      <div class="prose-col">
+        <p>
+          日本のB2C電子商取引（EC）市場は2024年に<strong>26.1兆円</strong>規模へ拡大し、日常的な購買行動はデジタル空間へ急速に移行しています（経済産業省, 2025）。しかしECの商品ページには価格、ブランド名、デザイン、レビューなど膨大な情報が並び、消費者は短時間で意思決定を迫られます。その結果、環境問題への関心があっても実際のエコ商品購入に結びつかない<strong>「態度と行動のギャップ（Green Gap）」</strong>が生じやすくなります（White et al., 2019）。
+        </p>
+        <p>
+          日本国内の調査でも、エコ商品を選びたいと考える消費者が<strong>63%</strong>いる一方、実際に選んでいる人は<strong>32%</strong>にとどまり、約30ポイントのギャップが存在します（電通, 2026）。また日本の消費者の35%は、気候変動を懸念しつつ行動に移せない「Anxious Inactive（懸念はあるが不活発な層）」に分類されます（GlobeScan, 2026）。
+        </p>
+        <p>
+          では、エコラベルを目立つように設計すれば購買評価（支払意思額：WTP）も上がるのでしょうか。先行研究（Bastounis et al., 2021）は食品エコラベルに平均 3.79 PPP$/kg のプレミアムがあることを示した一方、Rihn et al. (2019) は「ロゴ型ラベルへの追加注視は入札額を上げたが、テキスト型ラベルへの追加注視は入札額を下げた」と報告しています。つまり、<strong>「視覚的注意を多く集めるラベル」と「高いWTPを生むラベル」は必ずしも一致しない</strong>可能性があります。本研究はこの問題を検証するため、3つの理論枠組みを統合しました。
+        </p>
+      </div>
+
+      <div class="tri-grid wide-block">
+        <article class="rule-card">
+          <div class="rule-card-num">THEORY 01</div>
+          <h3 class="rule-card-title">二重過程理論（Dual-Process Theory）</h3>
+          <div class="rule-card-sub">Kahneman (2011)</div>
+          <p>
+            人の情報処理には、速く直感的で低負荷な<strong>System 1</strong>と、遅く分析的で努力を要する<strong>System 2</strong>があります。短時間で次々と商品を見るEC環境ではSystem 1が優位となりやすく、文字の多い詳細ラベル（System 2を要する）よりも<span class="hl-2">簡潔なラベル（System 1で処理可能）</span>の方が評価に組み込まれやすいと予測されます。
+          </p>
+        </article>
+        <article class="rule-card">
+          <div class="rule-card-num">THEORY 02</div>
+          <h3 class="rule-card-title">ナッジ理論（Nudge Theory）</h3>
+          <div class="rule-card-sub">Thaler &amp; Sunstein (2008)</div>
+          <p>
+            選択の自由を制限したり経済的ペナルティを課したりせず、画面上の提示方法（選択アーキテクチャ）を工夫することで望ましい行動を促すアプローチです。エコラベルの配置・情報量・動的出現を操作し、デジタル・ナッジとしての有効性を検証しました。
+          </p>
+        </article>
+        <article class="rule-card">
+          <div class="rule-card-num">THEORY 03</div>
+          <h3 class="rule-card-title">視覚的注意モデル（Visual Attention）</h3>
+          <div class="rule-card-sub">Nielsen (2006) / Orquin et al. (2018)</div>
+          <p>
+            Web閲覧では画面上部・左側が優先的に走査される「F字型パターン」が知られています。また動的出現（ポップアップ）は視覚的顕著性を高めますが、「見ること（過程）」と「高く評価すること（結果）」は別個の現象として分離して測る必要があります。
+          </p>
+        </article>
+      </div>
+
+      <div class="aside-panel prose-col">
+        <div class="aside-title">研究設問と検証した6つの仮説（H1: 視覚的注意 ／ H2: 支払意思額）</div>
+        <p style="font-size: 0.96rem;">
+          <strong>中心的な研究設問：</strong>EC商品ページ上のエコラベルの「配置（Top vs Bottom）」「情報密度（Simple vs Detailed）」「提示方法（Static vs Popup）」は、視覚的注意とWTPにどのように影響するか？
+        </p>
+        <ul style="margin: 0; padding-left: 1.25rem; font-size: 0.94rem; line-height: 1.68;">
+          <li><strong>配置（Placement）</strong> — <strong>H1a:</strong> TopはBottomより初回注視が速く（TFF短）、注視回数・総注視時間（TFD）が多い ／ <strong>H2a:</strong> TopはWTPが高い。</li>
+          <li><strong>情報密度（Information Density）</strong> — <strong>H1b:</strong> SimpleはDetailedより処理が速く再注視が多い ／ <strong>H2b:</strong> SimpleはDetailedよりWTPが高い。</li>
+          <li><strong>提示方法（Presentation Mode）</strong> — <strong>H1c:</strong> PopupはStaticより初回注視が速く注視回数・TFDが多い ／ <strong>H2c:</strong> PopupはStaticよりWTPが高い。</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- CHAPTER 2: METHODS -->
+    <section id="ch2" class="section-block">
+      <div class="section-head prose-col">
+        <div class="section-meta">CHAPTER 2 · METHODS</div>
+        <h2 class="section-title">九州大学生24名 × 180商品ページ：2×2×2＋1 被験者内実験</h2>
+      </div>
+
+      <div class="prose-col">
+        <p>
+          事前の検出力分析（G*Power: f = 0.25, α = 0.05, 検出力 1−β = 0.95）に基づき、九州大学の学生<strong>24名</strong>（男女各12名、平均年齢 21.42歳、SD = 1.02）を募集しました。20カテゴリーの日用品（洗剤、シャンプー、ティッシュ、マスク、ラップ等）それぞれ9商品・計<strong>180枚</strong>の商品画像を用い、参加者1人あたり全9条件×20試行＝180試行（45試行×4ブロック、ブロック間3分休憩）をランダム順で評価する<strong>2×2×2＋1 被験者内要因計画</strong>を実施しました（2026年7月8日〜8月5日、九州大学伊都キャンパス Dubito Lab）。
+        </p>
+        <p>
+          視線は <strong>Gazepoint GP3（60 Hz）</strong>で両眼計測し（1920×1080 px画面、視距離約60 cm、顎台固定）、I-DTアルゴリズム（分散50 px以下・最小持続100 ms）で注視（Fixation）を抽出しました。有効サンプル率75%未満の3名（ID 2, 12, 14）を除いた<strong>21名（3,502有効試行／うちラベルあり3,114試行）</strong>を視線解析の対象とし、WTP解析は全<strong>24名（4,319有効試行）</strong>で実施しました。
+        </p>
+      </div>
+
+      <!-- 3-Phase Trial Timeline -->
+      <div class="phase-strip wide-block">
+        <div class="phase-box">
+          <div class="phase-time">PHASE 1 · 1.5秒</div>
+          <div class="rule-card-title">注視点とブランク</div>
+          <p style="font-size: 0.92rem; margin: 0;">画面上部1/3に注視十字を <strong>1.0秒</strong> 表示後、<strong>0.5秒</strong> のブランク画面を挟み、初期視線位置を統一。</p>
+        </div>
+        <div class="phase-box focal">
+          <div class="phase-time">PHASE 2 · 自己ペース（平均 約3.5秒）</div>
+          <div class="rule-card-title">自由閲覧 &amp; アイトラッキング</div>
+          <p style="font-size: 0.92rem; margin: 0;">商品ページを自由に閲覧し、準備ができたらスペースキーを押下。<span class="hl-1">Popup条件</span>は開始<strong>1.0秒後</strong>に出現し<strong>4.0秒間（1.0〜5.0秒）</strong>表示。</p>
+        </div>
+        <div class="phase-box">
+          <div class="phase-time">PHASE 3 · マウス操作</div>
+          <div class="rule-card-title">WTP（支払意思額）評価</div>
+          <p style="font-size: 0.92rem; margin: 0;">「この商品にいくらまで支払いたいですか？」の設問に対し、<strong>0〜1,000円</strong>（100円刻み目盛）の連続スライダーで仮想評価を入力。</p>
+        </div>
+      </div>
+
+      <!-- INTERACTIVE EXPERIMENT SIMULATOR -->
+      <div id="ch-sim" class="wide-block" style="margin-top: var(--space-xl);">
+        <div class="section-meta">INTERACTIVE EXPERIMENT SIMULATOR · STIMULUS &amp; EMPIRICAL READOUT</div>
+        <h3 class="sub-title" style="margin-top: 0;">実験画面シミュレーター：条件を切り替えて刺激配置と実測値を確認する</h3>
+        <p class="prose-col" style="font-size: 0.96rem; color: var(--on-surface-variant);">
+          実験で実際に提示された「左：商品画像／右：商品名＋エコラベル（288×270 px）」のレイアウトを再現しています。条件を切り替えると、該当条件の論文実測データ（Table 4・Section 3.1–3.2）が右側に連動表示されます。
+        </p>
+
+        <div class="sim-shell">
+          <div>
+            <div class="sim-controls-row">
+              <div class="control-group">
+                <span class="control-label">ラベル有無</span>
+                <div class="btn-group">
+                  <button type="button" class="seg-btn active" id="btn-has-label" onclick="setSimHasLabel(true)">ラベルあり</button>
+                  <button type="button" class="seg-btn" id="btn-no-label" onclick="setSimHasLabel(false)">なし（None）</button>
+                </div>
+              </div>
+              <div class="control-group">
+                <span class="control-label">配置 (Placement)</span>
+                <div class="btn-group">
+                  <button type="button" class="seg-btn active" id="btn-pos-top" onclick="setSimPlacement('Top')">Top（上部）</button>
+                  <button type="button" class="seg-btn" id="btn-pos-bottom" onclick="setSimPlacement('Bottom')">Bottom（下部）</button>
+                </div>
+              </div>
+              <div class="control-group">
+                <span class="control-label">情報密度 (Density)</span>
+                <div class="btn-group">
+                  <button type="button" class="seg-btn active" id="btn-den-simple" onclick="setSimDensity('Simple')">Simple（簡潔）</button>
+                  <button type="button" class="seg-btn" id="btn-den-detailed" onclick="setSimDensity('Detailed')">Detailed（詳細）</button>
+                </div>
+              </div>
+              <div class="control-group">
+                <span class="control-label">提示方法 (Mode)</span>
+                <div class="btn-group">
+                  <button type="button" class="seg-btn active" id="btn-mode-static" onclick="setSimMode('Static')">Static（常時）</button>
+                  <button type="button" class="seg-btn" id="btn-mode-popup" onclick="setSimMode('Popup')">Popup（1–5秒）</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Simulated 1920x1080 Screen -->
+            <div class="sim-screen" id="sim-screen">
+              <span class="sim-screen-meta">1920 × 1080 px 模擬EC画面（閲覧時間再生: <span id="sim-clock">0.0s</span>）</span>
+              <div class="sim-product-col">
+                <div class="sim-product-box">
+                  <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true">
+                    <rect x="13" y="12" width="18" height="26" rx="2" fill="none" stroke="var(--on-surface)" stroke-width="1.8"/>
+                    <rect x="18" y="6" width="8" height="6" fill="none" stroke="var(--on-surface)" stroke-width="1.8"/>
+                    <line x1="22" y1="6" x2="22" y2="3" stroke="var(--on-surface)" stroke-width="1.8"/>
+                    <line x1="22" y1="3" x2="29" y2="3" stroke="var(--on-surface)" stroke-width="1.8"/>
+                    <line x1="16" y1="22" x2="28" y2="22" stroke="var(--data-2)" stroke-width="2"/>
+                  </svg>
+                  <div style="font-family: var(--font-headline); font-weight: 700; font-size: 0.85rem;">日用品サンプル</div>
+                  <div class="sim-product-tag">高さ 600 px（20カテゴリー）</div>
+                </div>
+              </div>
+
+              <div class="sim-right-col">
+                <!-- TOP SLOT -->
+                <div class="sim-slot" id="slot-top">
+                  <div class="eco-badge" id="badge-top">
+                    <div class="aoi-frame" id="aoi-top"><span class="aoi-tag">AOI (+20px)</span></div>
+                    <div class="gaze-dot" id="gaze-top-1" style="top: 28%; left: 32%;"></div>
+                    <div class="gaze-dot" id="gaze-top-2" style="top: 52%; left: 58%;"></div>
+                    <div class="gaze-dot" id="gaze-top-3" style="top: 66%; left: 42%;"></div>
+                    <div class="eco-badge-head">
+                      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+                        <circle cx="8" cy="8" r="7" fill="none" stroke="var(--data-3)" stroke-width="1.6"/>
+                        <path d="M5 9 C5 6, 8 4, 11 5 C11 8, 9 11, 5 9 Z" fill="var(--data-3)"/>
+                      </svg>
+                      <span>環境にやさしい製品（エコマーク）</span>
+                    </div>
+                    <div class="eco-badge-desc" id="desc-top">
+                      再生資源の利用と環境負荷を抑えた製造工程により認証された製品です。
+                    </div>
+                  </div>
+                </div>
+
+                <!-- PRODUCT NAME (Always center-right) -->
+                <div class="sim-product-title">
+                  薬用ハンドソープ 本体 250mL<br>
+                  <span style="font-family: var(--font-label); font-size: 11px; color: var(--on-surface-variant); font-weight: 400;">右側に商品名とエコラベル（288×270 px）を配置</span>
+                </div>
+
+                <!-- BOTTOM SLOT -->
+                <div class="sim-slot" id="slot-bottom">
+                  <div class="eco-badge hidden-slot" id="badge-bottom">
+                    <div class="aoi-frame" id="aoi-bottom"><span class="aoi-tag">AOI (+20px)</span></div>
+                    <div class="gaze-dot" id="gaze-bottom-1" style="top: 32%; left: 36%;"></div>
+                    <div class="gaze-dot" id="gaze-bottom-2" style="top: 58%; left: 62%;"></div>
+                    <div class="gaze-dot" id="gaze-bottom-3" style="top: 70%; left: 45%;"></div>
+                    <div class="eco-badge-head">
+                      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+                        <circle cx="8" cy="8" r="7" fill="none" stroke="var(--data-3)" stroke-width="1.6"/>
+                        <path d="M5 9 C5 6, 8 4, 11 5 C11 8, 9 11, 5 9 Z" fill="var(--data-3)"/>
+                      </svg>
+                      <span>環境にやさしい製品（エコマーク）</span>
+                    </div>
+                    <div class="eco-badge-desc" id="desc-bottom">
+                      再生資源の利用と環境負荷を抑えた製造工程により認証された製品です。
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="sim-timeline-bar">
+              <button type="button" class="seg-btn" id="btn-play-phase2" onclick="playPhase2Simulation()">▶ Phase 2を再生（0–6s）</button>
+              <button type="button" class="seg-btn" id="btn-toggle-aoi" aria-pressed="false" onclick="toggleSimAoi()">AOI・視線点を表示</button>
+              <div class="sim-track" aria-label="閲覧時間タイムライン">
+                <div class="sim-progress" id="sim-progress"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Empirical Readout Panel -->
+          <div class="sim-readout" aria-live="polite">
+            <div class="sim-cond-name" id="sim-cond-title">条件：Top × Simple × Static</div>
+            <div class="sim-metrics-grid">
+              <div class="sim-metric-box">
+                <div class="sim-metric-label">WTP平均（配置×密度プール / N=24）</div>
+                <div class="sim-metric-val" id="sim-wtp-val">351.5 円</div>
+                <div class="sim-metric-note" id="sim-wtp-diff">None（331.8円）比 +19.7円（p = .022）</div>
+              </div>
+              <div class="sim-metric-box">
+                <div class="sim-metric-label">提示方法によるWTP主効果</div>
+                <div class="sim-metric-val" id="sim-mode-wtp">基準（Static）</div>
+                <div class="sim-metric-note" id="sim-mode-note">9条件中 Top×Simple×Staticは +22.8円（p = .063）</div>
+              </div>
+              <div class="sim-metric-box">
+                <div class="sim-metric-label">情報密度による視線注視回数</div>
+                <div class="sim-metric-val" id="sim-fc-val">0.38 回/試行</div>
+                <div class="sim-metric-note" id="sim-fc-note">Simpleは文字数が少なく注視回数・TFDが短い</div>
+              </div>
+              <div class="sim-metric-box">
+                <div class="sim-metric-label">初回注視時間 TFF（出現基準）</div>
+                <div class="sim-metric-val" id="sim-tff-val">1.87 秒</div>
+                <div class="sim-metric-note" id="sim-tff-note">画面開始＝ラベル出現（Static常時表示）</div>
+              </div>
+            </div>
+            <div class="aside-panel" style="margin: 0; padding: var(--space-sm) var(--space-md);">
+              <div class="aside-title" style="font-size: 0.88rem;">この条件のポイント</div>
+              <p id="sim-insight" style="font-size: 0.86rem; line-height: 1.55; margin: 0;">
+                Simpleラベルは情報負荷が低くSystem 1で素早く処理されやすいため、Detailedよりも高い支払意思額につながります。
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHAPTER 3: RESULTS (GAZE & WTP) -->
+    <section id="ch3" class="section-block">
+      <div class="section-head prose-col">
+        <div class="section-meta">CHAPTER 3 · RESULTS (SECTIONS 3.1 – 3.3)</div>
+        <h2 class="section-title">詳細ラベルが視線を集め、簡潔ラベルが支払意思額を引き上げる</h2>
+      </div>
+
+      <div class="prose-col">
+        <p>
+          分析の結果、エコラベルが注視されたのはラベルあり試行全体の<strong>約27%</strong>にとどまりました。しかし実験要因ごとに分解すると、視覚的注意と経済的評価の間に明確な非対称性が浮かび上がりました。
+        </p>
+        <p>
+          まず<span class="hl-1">簡潔な Simple ラベル</span>は、平均WTPが<strong>352.9円</strong>となり、<span class="hl-2">詳細な Detailed ラベル</span>（<strong>344.7円</strong>）より有意に高い評価を獲得しました（F(1,23) = 13.20, p = .001, ηp² = .36）。一方で視線データでは、<strong>Detailed ラベルの方が注視割合・総注視時間（TFD）・注視回数のすべてにおいて有意に高く</strong>（注視回数 0.57回 vs 0.38回, F(1,20) = 14.81, p = .001）、情報量が多いほど読むための視線が長く留まることが示されました。
+        </p>
+        <p>
+          また、ラベルの有無を比較すると、いずれのラベルも表示されない <strong>None 条件（331.8円）</strong>に比べ、ラベルあり条件の平均は <strong>348.8円（+17.0円・約+5%）</strong>と有意に上昇しました。配置（Top 346.7円 vs Bottom 350.9円）にはWTPの有意差がなく、Top配置の視線優位性もノンパラメトリック検定の多重比較補正後（p = .160）および感度分析で頑健性が限定的でした。Popup提示は総注視時間を増やさず、WTPをむしろ<strong>約6.5円下げる傾向</strong>（p = .062）を示しました。
+        </p>
+      </div>
+
+      <!-- CHART 1: Attention vs WTP Dissociation (Interactive metric switcher) -->
+      <figure class="chart-figure wide-block">
+        <div class="chart-header">
+          <div>
+            <h3 class="chart-title" id="chart1-title">情報密度・配置・提示方法ごとのWTP比較（N = 24）</h3>
+            <p class="chart-sub" id="chart1-sub">支払意思額平均値（JPY）— None基準（331.8円）からの上昇幅とSimpleの優位性</p>
+          </div>
+          <div class="chart-controls" role="group" aria-label="グラフ指標の切り替え">
+            <button type="button" class="seg-btn active" id="c1-btn-wtp" onclick="setChart1Mode('wtp')">WTP（支払意思額・円）</button>
+            <button type="button" class="seg-btn" id="c1-btn-fc" onclick="setChart1Mode('fc')">注視回数（回/試行）</button>
+            <button type="button" class="seg-btn" id="c1-btn-tff" onclick="setChart1Mode('tff')">初回注視 TFF（秒）</button>
+          </div>
+        </div>
+        <div class="chart-wrap" id="chart1-container" style="min-height: 310px;">
+          <!-- Rendered by JS -->
+        </div>
+        <figcaption class="source-line" id="chart1-source">
+          出典：卒業論文 Section 3.1.3–3.1.4（N = 21）および Section 3.2.1–3.2.4（N = 24）。オレンジ＝高評価／注目条件、青＝比較条件、グレー＝基準・統制条件。
+        </figcaption>
+      </figure>
+
+      <!-- CHART 2: Timing of Fixations (Figure 9 replication) -->
+      <div class="prose-col">
+        <h3 class="sub-title">ポップアップは「出現直後の視線」を奪うが、総注視時間は増やさない</h3>
+        <p>
+          なぜPopup条件は総注視時間（TFD）を増やさなかったのでしょうか。Popupラベルは開始1.0秒後から5.0秒後までの<strong>4秒間のみ</strong>表示されるため、全閲覧時間を通じた比較では露出時間がStaticより短くなります。そこで両条件とも<strong>1.0〜5.0秒の同一時間枠</strong>で視線を再集計したところ（Section 3.5.4）、Popupが出現した直後の<strong>1〜2秒区間</strong>では注視発生率が<strong>16.6%</strong>（Staticは12.5%）へ急上昇し、ラベル出現基準の初回注視時間（TFF）もPopup（<strong>1.13秒</strong>）がStatic（<strong>1.87秒</strong>）より有意に短い結果となりました（F(1,15) = 28.55, p &lt; .001）。それでも同時間枠内のTFD差はわずかな傾向（64 ms vs 50 ms, p = .061）にとどまりました。
+        </p>
+      </div>
+
+      <figure class="chart-figure wide-block">
+        <div class="chart-header">
+          <div>
+            <h3 class="chart-title">提示方法別のラベル初見タイミング分布（1秒区間ごと・N = 21）</h3>
+            <p class="chart-sub">各1秒区間でラベルへの注視が開始された試行割合（%）— 網掛け（1.0–5.0秒）はPopup表示期間</p>
+          </div>
+        </div>
+        <div class="chart-wrap" id="chart2-container" style="min-height: 270px;">
+          <!-- Rendered by JS -->
+        </div>
+        <figcaption class="source-line">
+          出典：卒業論文 Section 3.1.4 および Section 3.5.4（Figure 9 をもとに論文記載値 16.6% vs 12.5%、および出現後TFF 1.13s vs 1.87s の知見を可視化）。
+        </figcaption>
+      </figure>
+
+      <!-- Section 3.3 & Hypothesis Table -->
+      <div class="prose-col">
+        <h3 class="sub-title">試行レベルの検証：視線データとWTPは直接結びついていたか？</h3>
+        <p>
+          「ラベルを直接注視した試行ほどWTPが高いのか」を検証するため、ラベルあり3,113試行（N = 21）を対象に線形混合モデルを適用しました（Section 3.3）。その結果、<strong>被験者内（同じ人が見た試行 vs 見なかった試行）でも、被験者間（よく見る人 vs 見ない人）でも、ラベル注視の有無および総注視時間（TFD）はWTPと有意に関連しませんでした</strong>。さらにTOST同等性検定（Section 3.5.6）により、ラベル注視の有無によるWTP変化は最大でも<strong>±12.8円以内</strong>、100 msの追加注視時間でも<strong>±3.0円以内</strong>と小さく、ラベル表示自体の効果（約+17円）を下回ることが示されました。
+        </p>
+      </div>
+
+      <!-- Hypothesis Summary Table -->
+      <div class="table-wrap wide-block">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>仮説・検証項目</th>
+              <th>予測</th>
+              <th>実測結果と統計値</th>
+              <th class="num">効果量 / BF01</th>
+              <th>判定</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>H1a 配置と注意</strong></td>
+              <td>TopはTFF短く、FC・TFD多い</td>
+              <td>ANOVAのみTFD/FC有意（p=.036/.043）、補正後非有意（p=.179/.608）。TFF差なし（1.49 vs 1.54s）</td>
+              <td class="num">ηp² = .20–.25</td>
+              <td><span class="verdict-chip verdict-partial">限定的・部分支持</span></td>
+            </tr>
+            <tr>
+              <td><strong>H1b 情報密度と注意</strong></td>
+              <td>Simpleは処理速く再注視多い</td>
+              <td>TFF・再注視差なし。逆に<strong>DetailedがFC（0.57 vs 0.38）・TFD・注視率で有意に大</strong>（p≤.002）</td>
+              <td class="num">ηp² = .38–.43</td>
+              <td><span class="verdict-chip verdict-reject">不支持（逆方向）</span></td>
+            </tr>
+            <tr>
+              <td><strong>H1c 提示方法と注意</strong></td>
+              <td>PopupはTFF短くFC・TFD多い</td>
+              <td>ラベル出現後TFFは短縮（1.13 vs 1.87s, p&lt;.001）だが、注視率（p=.655）・TFD（p=.881）・FC差なし</td>
+              <td class="num">BF01 = 3.93 / 4.34</td>
+              <td><span class="verdict-chip verdict-partial">部分支持</span></td>
+            </tr>
+            <tr>
+              <td><strong>H2a 配置とWTP</strong></td>
+              <td>TopはBottomよりWTP高い</td>
+              <td>Top 346.7円 vs Bottom 350.9円（F(1,23)=2.23, p=.149）。3要因ANOVAでも非有意</td>
+              <td class="num">BF01 = 1.75</td>
+              <td><span class="verdict-chip verdict-reject">不支持</span></td>
+            </tr>
+            <tr>
+              <td><strong>H2b 情報密度とWTP</strong></td>
+              <td>SimpleはDetailedよりWTP高い</td>
+              <td><strong>Simple 352.9円 &gt; Detailed 344.7円</strong>（+8.2円, F(1,23)=13.20, p=.001）。各種変換でも頑健</td>
+              <td class="num">ηp² = .36</td>
+              <td><span class="verdict-chip verdict-support">支持</span></td>
+            </tr>
+            <tr>
+              <td><strong>H2c 提示方法とWTP</strong></td>
+              <td>PopupはStaticよりWTP高い</td>
+              <td>むしろPopupの方が約6.5円低い傾向（F(1,23)=3.85, p=.062；外れ値除外・対数変換 p=.035）</td>
+              <td class="num">ηp² = .14</td>
+              <td><span class="verdict-chip verdict-reject">不支持（低下傾向）</span></td>
+            </tr>
+            <tr>
+              <td><strong>試行レベル注意→WTP</strong></td>
+              <td>注視・長いTFDほどWTP高い</td>
+              <td>被験者内・被験者間とも非有意。TOSTにより変化は±12.8円 / ±3.0円 per 100ms以内と確認</td>
+              <td class="num">TOST p ≤ .020</td>
+              <td><span class="verdict-chip verdict-reject">関連なし</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- CHAPTER 3B: SURVEY & ROBUSTNESS -->
+    <section id="ch3-survey" class="section-block">
+      <div class="section-head prose-col">
+        <div class="section-meta">CHAPTER 3 · SURVEY &amp; ROBUSTNESS (SECTIONS 3.4 – 3.5)</div>
+        <h2 class="section-title">主観では「ブランドと直感」重視、でもエコラベルは密かに効いていた</h2>
+      </div>
+
+      <div class="prose-col">
+        <p>
+          実験後のアンケート（N = 24、回答率100%）は、実験データの背後にある参加者の意識と、無意識的な評価プロセスを浮かび上がらせました。参加者の<strong>95.8%</strong>が環境問題を「自分事」と捉え、<strong>79.2%</strong>がエコ商品に割増価格を払う価値があると考えている一方、実際に購買時にエコラベルを参考にする人は<strong>29.2%</strong>にとどまり、サンプル自体が典型的なグリーン・ギャップを示していました。
+        </p>
+        <p>
+          さらに注目すべきは、WTPを決める際に参照した要因（複数回答 Q11）です。<span class="hl-2">ブランド（79.2%）</span>や<span class="hl-2">直感・第一印象（70.8%）</span>が上位を占める一方、<span class="hl-1">エコラベルを挙げた人はわずか20.8%（5名）</span>でした。にもかかわらず実際のWTPはラベルあり条件で+17.0円上昇しており、エコラベルが意識的熟慮ではなく<strong>低負荷・暗示的な手がかり</strong>として働いた可能性と整合します。
+        </p>
+      </div>
+
+      <!-- CHART 3: Survey Factors vs Implicit Lift -->
+      <figure class="chart-figure wide-block">
+        <div class="chart-header">
+          <div>
+            <h3 class="chart-title">WTP決定時に参加者が参照したと自覚した要因（Q11・N = 24）</h3>
+            <p class="chart-sub">選択率（%）— エコラベル自覚率は20.8%だが、実測WTPは+5.1%上昇</p>
+          </div>
+        </div>
+        <div class="chart-wrap" id="chart3-container" style="min-height: 260px;">
+          <!-- Rendered by JS -->
+        </div>
+        <figcaption class="source-line">
+          出典：卒業論文 Section 3.4.5（Q11）。その他自由記述として「内容量・容量」関連が3名（各4.2%）から挙げられた。
+        </figcaption>
+      </figure>
+
+      <!-- Survey Key Highlights Grid -->
+      <div class="stat-grid wide-block">
+        <div class="stat">
+          <div class="stat-label">操作チェック：気づき率（Q14・Q15）</div>
+          <div class="figure-value stat-num">87.5% / 100%</div>
+          <div class="stat-delta neutral">ポップアップ 21/24名、上下配置変化 24/24名が認識</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">ラベルへの信頼性評価の二極化（Q10）</div>
+          <div class="figure-value stat-num">37.5% vs 45.8%</div>
+          <div class="stat-delta neutral">やや不信（9名）とやや信頼（11名）に二分（M = 3.08/5）</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">ポップアップの有用性と煩わしさ（Q14）</div>
+          <div class="figure-value stat-num">3.76 / 2.57</div>
+          <div class="stat-delta">7点尺度平均。過半数が許容も約20%が煩わしいと回答</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">セッション後半の集中力低下（Q13）</div>
+          <div class="figure-value stat-num">83.3%</div>
+          <div class="stat-delta compare">20名が5点以上（M = 5.29/7）と回答。強い疲労を報告</div>
+        </div>
+      </div>
+
+      <!-- Collapsible Robustness & Additional Analyses (Section 3.5) -->
+      <div class="prose-col">
+        <h3 class="sub-title">結果の頑健性：疲労・カテゴリー・モデル変更に耐えうるか（Section 3.5）</h3>
+        <p>
+          180試行という長時間の実験による疲労や、商品カテゴリー差、データ分布の偏りによって結論が歪んでいないかを8つの角度から検証しました。主要結論である<strong>「ラベルあり &gt; なし」および「Simple &gt; Detailed（WTP）」はすべての統計仕様で頑健に再現</strong>されました。
+        </p>
+      </div>
+
+      <div class="wide-block">
+        <details class="sec-details">
+          <summary>Section 3.5 頑健性分析の詳細データ（試行順序・商品カテゴリー・代替モデル・感度分析）</summary>
+          <div class="details-body">
+            <div class="tri-grid" style="margin-top: var(--space-sm);">
+              <div class="rule-card">
+                <div class="rule-card-num">3.5.1 試行順序と疲労</div>
+                <h4 class="rule-card-title">注意は減衰、WTP効果は維持</h4>
+                <p>試行が進むにつれラベル注視確率（b = −0.443 log-odds/SD, p &lt; .001）とTFD（b = −0.032 s/SD, p &lt; .001）は有意に低下。一方、WTPにおけるラベル有無効果はセッション全体で安定し、試行順序との交互作用はすべて非有意（p ≥ .24）。</p>
+              </div>
+              <div class="rule-card">
+                <div class="rule-card-num">3.5.2 商品カテゴリー</div>
+                <h4 class="rule-card-title">特定商品に依存しない効果</h4>
+                <p>20カテゴリーを固定効果として統制してもSimple &gt; Detailedは有意（−4.11円, p = .039）。ラベル×カテゴリー（p = .879）および情報密度×カテゴリー（p = .952）の交互作用は非有意。個別にはマスク（+39.72円, Holm p = .007）で顕著。</p>
+              </div>
+              <div class="rule-card">
+                <div class="rule-card-num">3.5.3・3.5.8 分布と代替モデル</div>
+                <h4 class="rule-card-title">5種類のWTP変換と3つのモデル</h4>
+                <p>生値・外れ値除外（|z|&gt;3の17試行除外）・対数変換・被験者内順位・z得点の全5仕様でラベル有無（p ≤ .008）と情報密度（p ≤ .049）が有意。Two-partモデルではDetailedが注視確率（OR=1.47）と注視後時間（+12.1%）の両方を増加させ、Topは確率（OR=1.39）のみ増加。Tobit回帰でも一致。</p>
+              </div>
+            </div>
+            <p style="font-family: var(--font-label); font-size: var(--label-size); color: var(--on-surface-variant); margin-top: var(--space-sm);">
+              ※ Section 3.5.7 有効サンプル率の除外基準（60% / 70% / 75% / 80% / 85%）による感度分析では、情報密度の効果は全基準で有意（p ≤ .002）だった一方、配置（Top）の優位性は80%以上では非有意となり頑健性が低いことが確認されました。
+            </p>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- CHAPTER 4: DISCUSSION -->
+    <section id="ch4" class="section-block">
+      <div class="section-head prose-col">
+        <div class="section-meta">CHAPTER 4 · DISCUSSION</div>
+        <h2 class="section-title">なぜこの乖離が起きたのか：理論的解釈とEC・政策への実践的指針</h2>
+      </div>
+
+      <div class="prose-col">
+        <h3 class="sub-title" style="margin-top: 0;">4.1 主要知見の解釈と理論的統合</h3>
+        <p>
+          本研究の最も重要な発見は、<strong>「視覚的注意の増加」と「経済的評価（WTP）の上昇」の系統的な乖離</strong>です。Detailedラベルは文章を読むために注視回数（0.57回 vs 0.38回）や注視時間を増やしましたが、それ自体は好意的な評価を反映したものではありませんでした（Hoffmann et al., 2025）。二重過程理論に照らせば、多忙な自己ペース課題では<strong>System 1で瞬時に理解できるSimpleラベル</strong>の方が価格判断に組み込まれやすく、System 2的な精読を強いるDetailedラベルは評価上むしろ不利（−8.2円）に働いたと考えられます。
+        </p>
+        <p>
+          では、<strong>ラベルが27%の試行でしか注視されず、試行レベルの注視とWTPに関連がないのに、なぜラベル表示でWTPが約5%上がった</strong>のでしょうか。論文では4つの可能性を慎重に議論しています。(1) 固視（Fixation）を伴わない<strong>周辺視野</strong>での知覚、(2) 緑色のバッジが存在すること自体が商品の印象を底上げする<strong>ヒューリスティック処理</strong>、(3) ラベルあり・なしが同一人物内で混在することによるコントラストと需要特性（ただし課題中の環境意識は M = 3.46/7 と中程度以下）、(4) 環境情報を含まない単なる図形バッジとの比較がない点です。
+        </p>
+      </div>
+
+      <!-- 4.2 Managerial & Policy Implications -->
+      <div class="prose-col">
+        <h3 class="sub-title">4.2 ECデザインと環境ラベリング政策への提言</h3>
+      </div>
+
+      <div class="tri-grid wide-block">
+        <article class="rule-card" style="border-top-color: var(--data-1); border-top-width: 2px;">
+          <div class="rule-card-num">IMPLICATION 01 · 評価を高める</div>
+          <h4 class="rule-card-title">購入評価を上げたいなら「Simple」</h4>
+          <p>
+            消費者のWTPを高める目的なら、長い説明文を並べるよりも、一目で意味が伝わる簡潔なエコラベルが有効です。実務的な折衷案として、<strong>「簡潔なバッジを表示し、クリックで詳細根拠を展開する」</strong>二段階設計が有望です。
+          </p>
+        </article>
+        <article class="rule-card" style="border-top-color: var(--data-2); border-top-width: 2px;">
+          <div class="rule-card-num" style="color: var(--secondary);">IMPLICATION 02 · ポップアップは非推奨</div>
+          <h4 class="rule-card-title">動的割り込み（Pop-up）の限界</h4>
+          <p>
+            ポップアップは出現直後に視線を奪いますが、総注視時間は増えず、WTPはむしろ低下傾向（−6.5円）を示しました。約2割が煩わしさを感じており、割り込み型の提示は現時点では推奨できません。
+          </p>
+        </article>
+        <article class="rule-card" style="border-top-width: 2px;">
+          <div class="rule-card-num" style="color: var(--on-surface);">IMPLICATION 03 · 政策評価の再設計</div>
+          <h4 class="rule-card-title">「表示義務」から「過程と結果の分離評価」へ</h4>
+          <p>
+            企業に環境情報開示を義務づけても、消費者は約7割の場面で直接注視しません。SDGs目標12（つくる責任 つかう責任）や目標13に沿ったラベリング政策では、<strong>注意（プロセス）と理解・購買（アウトカム）を別々に測定</strong>する必要があります。
+          </p>
+        </article>
+      </div>
+
+      <!-- 4.3 Limitations -->
+      <div class="prose-col">
+        <h3 class="sub-title">4.3 本研究の8つの限界</h3>
+      </div>
+      <div class="indexed-list wide-block">
+        <div class="indexed-item">
+          <div class="indexed-num">01</div>
+          <div>
+            <h4 class="indexed-title">仮想的WTPによる評価</h4>
+            <p class="indexed-desc">実際の金銭支出を伴わない仮想評価であり、現実の購買行動と乖離（仮想バイアス）する可能性があります。</p>
+          </div>
+        </div>
+        <div class="indexed-item">
+          <div class="indexed-num">02</div>
+          <div>
+            <h4 class="indexed-title">サンプルの限定とTFFの検出力</h4>
+            <p class="indexed-desc">19〜23歳の大学生24名（視線解析は21名、全8条件に注視があるTFF解析は16名）に限られ、一般化には注意が必要です。</p>
+          </div>
+        </div>
+        <div class="indexed-item">
+          <div class="indexed-num">03</div>
+          <div>
+            <h4 class="indexed-title">60 Hz計測と前処理依存性</h4>
+            <p class="indexed-desc">時間解像度は60 Hzであり、Y軸反転補正や画面開始時刻の推定、75%有効基準やI-DT閾値の設定に依存します。</p>
+          </div>
+        </div>
+        <div class="indexed-item">
+          <div class="indexed-num">04</div>
+          <div>
+            <h4 class="indexed-title">露出時間の交絡</h4>
+            <p class="indexed-desc">Popupは4秒間のみ表示され、常時表示のStaticと総露出時間が異なりました（1–5秒一致分析で一部対処）。</p>
+          </div>
+        </div>
+        <div class="indexed-item">
+          <div class="indexed-num">05</div>
+          <div>
+            <h4 class="indexed-title">180試行による疲労</h4>
+            <p class="indexed-desc">83.3%が集中力低下を報告し、後半ほどラベル注視率が減少しました（デザイン要因の効果自体は安定）。</p>
+          </div>
+        </div>
+        <div class="indexed-item">
+          <div class="indexed-num">06</div>
+          <div>
+            <h4 class="indexed-title">統制条件に非環境バッジがない</h4>
+            <p class="indexed-desc">「No Label」との比較のため、WTP+5%効果が「環境意味」によるものか「単なる画像要素の存在」かを完全分離できません。</p>
+          </div>
+        </div>
+        <div class="indexed-item">
+          <div class="indexed-num">07</div>
+          <div>
+            <h4 class="indexed-title">TFDのゼロ過剰・右歪み分布</h4>
+            <p class="indexed-desc">多くの試行でTFDが0 msとなり正規分布から外れるため、ノンパラメトリック検定や二段階モデルと併用解釈しました。</p>
+          </div>
+        </div>
+        <div class="indexed-item">
+          <div class="indexed-num">08</div>
+          <div>
+            <h4 class="indexed-title">周辺視野と片側配置の制約</h4>
+            <p class="indexed-desc">右側に配置された単一フォーマットのみを検証しており、AOI外（周辺視野）での情報処理を直接捕捉できていません。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHAPTER 5 & 6: FUTURE WORK & CONCLUSION -->
+    <section id="ch5-6" class="section-block">
+      <div class="section-head prose-col">
+        <div class="section-meta">CHAPTER 5 &amp; 6 · FUTURE WORK &amp; CONCLUSION</div>
+        <h2 class="section-title">今後の研究展望と、卒業論文全体の結論</h2>
+      </div>
+
+      <div class="tri-grid wide-block">
+        <article class="rule-card">
+          <div class="rule-card-num">FUTURE 5.1</div>
+          <h3 class="rule-card-title">実EC環境とインセンティブ整合実験</h3>
+          <p>
+            価格・レビュー・競合商品が並ぶ実稼働EC上でのA/Bテスト（クリック率・カート投入・実購買）や、BDMメカニズム（Becker et al., 1964）による実金銭を伴うWTP検証、およびStaticとPopupの完全同一表示時間での比較が求められます。
+          </p>
+        </article>
+        <article class="rule-card">
+          <div class="rule-card-num">FUTURE 5.2</div>
+          <h3 class="rule-card-title">属性・商品カテゴリーの拡張</h3>
+          <p>
+            幅広い年齢層・所得層への拡張とともに、約20円程度のカテゴリー別効果を検出するために必要な87〜165名規模での大規模検証を行い、環境態度や信頼性を調整変数（モデレーター）としてモデル化すべきです。
+          </p>
+        </article>
+        <article class="rule-card">
+          <div class="rule-card-num">FUTURE 5.3</div>
+          <h3 class="rule-card-title">生体計測と理解度テストの統合</h3>
+          <p>
+            本実験で同時計測された皮膚電気反応（GSR）や心拍数などの生理的覚醒指標の解析に加え、高周波数アイトラッカーと記憶・理解度テストを組み合わせ、「見た」と「理解した」を区別する必要があります。
+          </p>
+        </article>
+      </div>
+
+      <div class="conclusion-box wide-block">
+        <div class="section-meta" style="color: var(--tertiary);">CHAPTER 6 · CONCLUSION</div>
+        <h3 class="sub-title" style="margin-top: 0;">結論：エコラベル設計は「注意の指標」と「評価の指標」の双方で評価すべきである</h3>
+        <div class="prose-col">
+          <p>
+            本研究は、模擬EC商品ページにおけるエコラベルの配置・情報密度・提示方法が、視覚的注意と支払意思額（WTP）に及ぼす影響を実験的に検証しました。
+          </p>
+          <p>
+            <strong>（1）配置：</strong>上部（Top）配置は下部（Bottom）よりやや注視されやすい傾向があったが頑健性は低く、WTPには差を生じなかった。<strong>（2）情報密度：</strong>詳細な（Detailed）ラベルがより多く・長く注視されたのに対し、高いWTPと結びついたのは簡潔な（Simple）ラベルであった。<strong>（3）提示方法：</strong>ポップアップ（Popup）ラベルは出現直後の視線捕捉を速めたものの、総注視時間もWTPも増加させなかった（露出時間を1–5秒に揃えた場合はわずかに注視時間が増える傾向が見られた）。
+          </p>
+          <p style="margin-bottom: 0;">
+            ラベル表示自体は非表示に比べWTPを約5%引き上げたものの、試行レベルの直接注視とWTPには有意な関連が認められませんでした。これらの知見は、<strong>「消費者の注意を引くこと」と「製品の経済的評価を高めること」が異なる設計目標である</strong>ことを明確に示しています。今後のECデザインおよび環境ラベリング政策は、アイトラッキング等のプロセス指標とWTP・購買などのアウトカム指標の両面から評価し、実購買環境で検証していく必要があります。
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <footer class="doc-footer">
+      <div><strong>原論文出典：</strong>Jinsei Koresawa (2027). <em>Visual Attention and Willingness to Pay for Eco-Labeled Products in E-Commerce: An Eye-Tracking Experiment.</em> School of Interdisciplinary Science and Innovation, Kyushu University. Main Supervisor: Johan Lauwereyns / Co-Supervisor: Akinori Kitsuki.</div>
+      <div><strong>主要引用文献：</strong>Kahneman (2011); Thaler &amp; Sunstein (2008); Nielsen (2006); Bastounis et al. (2021); Rihn et al. (2019); Hoffmann et al. (2025); Orquin &amp; Mueller Loose (2013); White et al. (2019); 電通 (2026); GlobeScan (2026); 経済産業省 (2025).</div>
+    </footer>
+
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. INTERACTIVE EXPERIMENT SIMULATOR (Chapter 2 & 3 Bridge)
+    // =========================================================================
+    var simState = {
+      hasLabel: true,
+      placement: `Top`,
+      density: `Simple`,
+      mode: `Static`,
+      showAoi: false,
+      animTimer: null
+    };
+
+    var POOL_WTP_DATA = {
+      Top_Simple: { wtp: `351.5 円`, diff: `None（331.8円）比 +19.7円（p = .022）` },
+      Top_Detailed: { wtp: `341.9 円`, diff: `None（331.8円）比 +10.1円（p = .191）` },
+      Bottom_Simple: { wtp: `354.3 円`, diff: `None（331.8円）比 +22.5円（p < .001・最高値）` },
+      Bottom_Detailed: { wtp: `347.5 円`, diff: `None（331.8円）比 +15.7円（p = .073）` }
+    };
+
+    function setSimHasLabel(has) {
+      simState.hasLabel = has;
+      stopPhase2Sim();
+      renderSimulator();
+    }
+
+    function setSimPlacement(pos) {
+      simState.hasLabel = true;
+      simState.placement = pos;
+      stopPhase2Sim();
+      renderSimulator();
+    }
+
+    function setSimDensity(den) {
+      simState.hasLabel = true;
+      simState.density = den;
+      stopPhase2Sim();
+      renderSimulator();
+    }
+
+    function setSimMode(mode) {
+      simState.hasLabel = true;
+      simState.mode = mode;
+      stopPhase2Sim();
+      renderSimulator();
+    }
+
+    function toggleSimAoi() {
+      simState.showAoi = !simState.showAoi;
+      var btn = document.getElementById(`btn-toggle-aoi`);
+      if (btn) {
+        btn.setAttribute(`aria-pressed`, simState.showAoi ? `true` : `false`);
+        btn.classList.toggle(`active`, simState.showAoi);
+      }
+      renderSimulator();
+    }
+
+    function stopPhase2Sim() {
+      if (simState.animTimer !== null) {
+        clearInterval(simState.animTimer);
+        simState.animTimer = null;
+      }
+      var prog = document.getElementById(`sim-progress`);
+      if (prog) prog.style.width = `0%`;
+      var clk = document.getElementById(`sim-clock`);
+      if (clk) clk.textContent = `0.0s`;
+    }
+
+    function playPhase2Simulation() {
+      stopPhase2Sim();
+      var start = Date.now();
+      var durationMs = 6000;
+      var badgeTop = document.getElementById(`badge-top`);
+      var badgeBot = document.getElementById(`badge-bottom`);
+
+      function step() {
+        var elapsed = (Date.now() - start) / 1000;
+        if (elapsed >= 6.0) {
+          elapsed = 6.0;
+          stopPhase2Sim();
+        }
+        var clk = document.getElementById(`sim-clock`);
+        if (clk) clk.textContent = elapsed.toFixed(1) + `s`;
+        var prog = document.getElementById(`sim-progress`);
+        if (prog) prog.style.width = Math.min(100, (elapsed / 6.0) * 100) + `%`;
+
+        if (simState.hasLabel && simState.mode === `Popup`) {
+          var activeBadge = simState.placement === `Top` ? badgeTop : badgeBot;
+          if (activeBadge) {
+            var isVisibleWindow = elapsed >= 1.0 && elapsed <= 5.0;
+            activeBadge.classList.toggle(`popup-waiting`, !isVisibleWindow);
+            activeBadge.classList.toggle(`popup-active`, isVisibleWindow);
+          }
+        }
+      }
+
+      step();
+      simState.animTimer = setInterval(step, 80);
+    }
+
+    function renderSimulator() {
+      // Button active states
+      var mapBtns = [
+        [`btn-has-label`, simState.hasLabel],
+        [`btn-no-label`, !simState.hasLabel],
+        [`btn-pos-top`, simState.hasLabel && simState.placement === `Top`],
+        [`btn-pos-bottom`, simState.hasLabel && simState.placement === `Bottom`],
+        [`btn-den-simple`, simState.hasLabel && simState.density === `Simple`],
+        [`btn-den-detailed`, simState.hasLabel && simState.density === `Detailed`],
+        [`btn-mode-static`, simState.hasLabel && simState.mode === `Static`],
+        [`btn-mode-popup`, simState.hasLabel && simState.mode === `Popup`]
+      ];
+      for (var i = 0; i < mapBtns.length; i++) {
+        var b = document.getElementById(mapBtns[i][0]);
+        if (b) b.classList.toggle(`active`, mapBtns[i][1]);
+      }
+
+      var badgeTop = document.getElementById(`badge-top`);
+      var badgeBot = document.getElementById(`badge-bottom`);
+      var descTop = document.getElementById(`desc-top`);
+      var descBot = document.getElementById(`desc-bottom`);
+      var aoiTop = document.getElementById(`aoi-top`);
+      var aoiBot = document.getElementById(`aoi-bottom`);
+
+      if (badgeTop && badgeBot) {
+        badgeTop.classList.remove(`popup-waiting`, `popup-active`);
+        badgeBot.classList.remove(`popup-waiting`, `popup-active`);
+        if (!simState.hasLabel) {
+          badgeTop.classList.add(`hidden-slot`);
+          badgeBot.classList.add(`hidden-slot`);
+        } else {
+          badgeTop.classList.toggle(`hidden-slot`, simState.placement !== `Top`);
+          badgeBot.classList.toggle(`hidden-slot`, simState.placement !== `Bottom`);
+        }
+      }
+
+      var descText = simState.density === `Detailed`
+        ? `再生資源の利用・省エネルギー製造工程によりCO₂排出と資源消費を削減した環境配慮型製品です（詳細説明文あり）。`
+        : ``;
+      if (descTop) {
+        descTop.textContent = descText;
+        descTop.style.display = simState.density === `Detailed` ? `block` : `none`;
+      }
+      if (descBot) {
+        descBot.textContent = descText;
+        descBot.style.display = simState.density === `Detailed` ? `block` : `none`;
+      }
+
+      if (aoiTop) aoiTop.classList.toggle(`visible`, simState.showAoi && simState.hasLabel && simState.placement === `Top`);
+      if (aoiBot) aoiBot.classList.toggle(`visible`, simState.showAoi && simState.hasLabel && simState.placement === `Bottom`);
+
+      var dotIds = [`gaze-top-1`, `gaze-top-2`, `gaze-top-3`, `gaze-bottom-1`, `gaze-bottom-2`, `gaze-bottom-3`];
+      for (var d = 0; d < dotIds.length; d++) {
+        var dot = document.getElementById(dotIds[d]);
+        if (!dot) continue;
+        var isTopDot = dotIds[d].indexOf(`top`) !== -1;
+        var activePos = (isTopDot && simState.placement === `Top`) || (!isTopDot && simState.placement === `Bottom`);
+        var showThird = simState.density === `Detailed` || dotIds[d].indexOf(`-3`) === -1;
+        dot.classList.toggle(`visible`, simState.showAoi && simState.hasLabel && activePos && showThird);
+      }
+
+      // Readout panel
+      var titleEl = document.getElementById(`sim-cond-title`);
+      var wtpEl = document.getElementById(`sim-wtp-val`);
+      var wtpDiffEl = document.getElementById(`sim-wtp-diff`);
+      var modeWtpEl = document.getElementById(`sim-mode-wtp`);
+      var modeNoteEl = document.getElementById(`sim-mode-note`);
+      var fcEl = document.getElementById(`sim-fc-val`);
+      var fcNoteEl = document.getElementById(`sim-fc-note`);
+      var tffEl = document.getElementById(`sim-tff-val`);
+      var tffNoteEl = document.getElementById(`sim-tff-note`);
+      var insightEl = document.getElementById(`sim-insight`);
+
+      if (!simState.hasLabel) {
+        if (titleEl) titleEl.textContent = `統制条件：No Label（エコラベルなし）`;
+        if (wtpEl) wtpEl.textContent = `331.8 円`;
+        if (wtpDiffEl) wtpDiffEl.textContent = `全条件で最低値（ラベルあり平均 348.8円より −17.0円）`;
+        if (modeWtpEl) modeWtpEl.textContent = `基準値`;
+        if (modeNoteEl) modeNoteEl.textContent = `RT（閲覧時間）平均 3.46秒（ラベルありと有意差なし）`;
+        if (fcEl) fcEl.textContent = `—`;
+        if (fcNoteEl) fcNoteEl.textContent = `ラベルAOIが存在しないベースライン試行`;
+        if (tffEl) tffEl.textContent = `—`;
+        if (tffNoteEl) tffNoteEl.textContent = `ブランド・商品画像・第一印象のみで価格判断`;
+        if (insightEl) insightEl.textContent = `エコラベルがないと、消費者はブランドやパッケージデザインにのみ頼って価格を決定し、WTPは平均約5%低くなります。`;
+        return;
+      }
+
+      var key = simState.placement + `_` + simState.density;
+      var pool = POOL_WTP_DATA[key];
+      if (titleEl) titleEl.textContent = `条件：` + simState.placement + ` × ` + simState.density + ` × ` + simState.mode;
+      if (wtpEl && pool) wtpEl.textContent = pool.wtp;
+      if (wtpDiffEl && pool) wtpDiffEl.textContent = pool.diff;
+
+      if (simState.mode === `Static`) {
+        if (modeWtpEl) modeWtpEl.textContent = `基準（Static）`;
+        if (modeNoteEl) {
+          if (simState.placement === `Bottom` && simState.density === `Simple`) {
+            modeNoteEl.textContent = `9条件中最高（None比 +24.4円, p = .017）`;
+          } else if (simState.placement === `Top` && simState.density === `Simple`) {
+            modeNoteEl.textContent = `9条件中2位（None比 +22.8円, p = .063）`;
+          } else {
+            modeNoteEl.textContent = `Static条件はPopupより平均約6.5円高い傾向（p = .062）`;
+          }
+        }
+        if (tffEl) tffEl.textContent = `1.87 秒`;
+        if (tffNoteEl) tffNoteEl.textContent = `画面開始＝ラベル出現（常時表示で再注視がやや多い傾向）`;
+      } else {
+        if (modeWtpEl) modeWtpEl.textContent = `−6.5 円傾向`;
+        if (modeNoteEl) modeNoteEl.textContent = `Staticに比べWTPが低下する傾向（p = .062）`;
+        if (tffEl) tffEl.textContent = `1.13 秒`;
+        if (tffNoteEl) tffNoteEl.textContent = `出現基準では高速捕捉（画面開始からは2.13秒）`;
+      }
+
+      if (simState.density === `Simple`) {
+        if (fcEl) fcEl.textContent = `0.38 回/試行`;
+        if (fcNoteEl) fcNoteEl.textContent = `文字が少なく注視回数・TFDは低いが、WTP主効果は+8.2円優位`;
+      } else {
+        if (fcEl) fcEl.textContent = `0.57 回/試行`;
+        if (fcNoteEl) fcNoteEl.textContent = `説明文を読むため注視が1.5倍多い（p = .001）がWTPは低下`;
+      }
+
+      if (insightEl) {
+        var msg = ``;
+        if (simState.density === `Simple` && simState.mode === `Static`) {
+          msg = `最も経済的評価（WTP）が高い組み合わせです。簡潔なラベルがSystem 1で直感的に処理され、割り込みの不快感も生じません。`;
+        } else if (simState.density === `Detailed` && simState.mode === `Static`) {
+          msg = `詳細な環境説明があるため視線注視は大幅に増えますが、処理負荷（System 2）によりWTPはSimple条件より低くなります。`;
+        } else if (simState.mode === `Popup`) {
+          msg = `1.0秒後のポップアップは出現直後の視線を引き付けますが、総注視時間は増えず、約2割が煩わしいと感じWTPも下がる傾向が見られます。`;
+        }
+        insightEl.textContent = msg;
+      }
+    }
+
+    // =========================================================================
+    // 2. CHART 1: Attention vs WTP Dissociation (SVG)
+    // =========================================================================
+    var chart1Mode = `wtp`;
+
+    function setChart1Mode(mode) {
+      chart1Mode = mode;
+      var btns = [
+        [`c1-btn-wtp`, mode === `wtp`],
+        [`c1-btn-fc`, mode === `fc`],
+        [`c1-btn-tff`, mode === `tff`]
+      ];
+      for (var i = 0; i < btns.length; i++) {
+        var b = document.getElementById(btns[i][0]);
+        if (b) {
+          b.classList.toggle(`active`, btns[i][1]);
+          b.setAttribute(`aria-pressed`, btns[i][1] ? `true` : `false`);
+        }
+      }
+      renderChart1();
+    }
+
+    function renderChart1() {
+      var container = document.getElementById(`chart1-container`);
+      var titleEl = document.getElementById(`chart1-title`);
+      var subEl = document.getElementById(`chart1-sub`);
+      if (!container) return;
+
+      var W = 900;
+      var H = 310;
+      var padL = 220;
+      var padR = 205;
+      var padT = 26;
+      var padB = 34;
+      var plotW = W - padL - padR;
+
+      var rows = [];
+      var minVal = 0;
+      var maxVal = 360;
+      var ticks = [];
+      var unit = ``;
+
+      if (chart1Mode === `wtp`) {
+        if (titleEl) titleEl.textContent = `条件別の平均支払意思額 WTP（N = 24）`;
+        if (subEl) subEl.textContent = `支払意思額（JPY）— 簡潔なSimple条件（オレンジ）が詳細Detailed条件（青）を一貫して上回る`;
+        minVal = 315;
+        maxVal = 360;
+        ticks = [320, 330, 340, 350, 360];
+        unit = `円`;
+        rows = [
+          { label: `Bottom × Simple（簡潔）`, val: 354.3, role: `story`, note: `+22.5円 (p < .001)` },
+          { label: `Top × Simple（簡潔）`, val: 351.5, role: `story`, note: `+19.7円 (p = .022)` },
+          { label: `Bottom × Detailed（詳細）`, val: 347.5, role: `compare`, note: `+15.7円 (p = .073)` },
+          { label: `Top × Detailed（詳細）`, val: 341.9, role: `compare`, note: `+10.1円 (p = .191)` },
+          { label: `ラベルなし（None 統制）`, val: 331.8, role: `context`, note: `基準ベースライン` }
+        ];
+      } else if (chart1Mode === `fc`) {
+        if (titleEl) titleEl.textContent = `要因主効果別の平均注視回数 Fixation Count（N = 21）`;
+        if (subEl) subEl.textContent = `1試行あたりのラベル注視回数（回/試行）— WTPとは逆に Detailed が Simple を大きく上回る`;
+        minVal = 0;
+        maxVal = 0.65;
+        ticks = [0, 0.2, 0.4, 0.6];
+        unit = `回`;
+        rows = [
+          { label: `情報密度：Detailed（詳細）`, val: 0.57, role: `compare`, note: `p = .001（Simpleの1.5倍）` },
+          { label: `情報密度：Simple（簡潔）`, val: 0.38, role: `story`, note: `WTPは高いが注視は少ない` },
+          { label: `配置：Top（上部）`, val: 0.53, role: `context`, note: `補正後非有意 (p = .608)` },
+          { label: `配置：Bottom（下部）`, val: 0.42, role: `context`, note: `基準比較` },
+          { label: `提示：Popup vs Static`, val: 0.47, role: `context`, note: `両条件とも同値 (p = .987)` }
+        ];
+      } else {
+        if (titleEl) titleEl.textContent = `初回注視までの時間 TFF：ラベル出現基準 vs 画面開始基準（N = 16）`;
+        if (subEl) subEl.textContent = `初見までの秒数（s）— Popupは出現後すぐ見られるが、画面開始からの到達はStaticより遅い`;
+        minVal = 0;
+        maxVal = 2.4;
+        ticks = [0, 0.5, 1.0, 1.5, 2.0];
+        unit = `秒`;
+        rows = [
+          { label: `Popup（ラベル出現基準 1s〜）`, val: 1.13, role: `story`, note: `出現後すぐ捕捉 (p < .001)` },
+          { label: `Static（画面開始＝出現基準）`, val: 1.87, role: `compare`, note: `常時表示` },
+          { label: `Popup（画面開始基準 0s〜）`, val: 2.13, role: `context`, note: `1s遅れて出るため遅い` },
+          { label: `配置：Top / Bottom平均`, val: 1.49, role: `context`, note: `Top 1.49s vs Bottom 1.54s (p=.988)` },
+          { label: `情報密度：Detailed / Simple`, val: 1.47, role: `context`, note: `Detailed 1.47s vs Simple 1.55s` }
+        ];
+      }
+
+      var rowH = (H - padT - padB) / rows.length;
+      var svgParts = [];
+      svgParts.push(`<svg viewBox="0 0 ` + W + ` ` + H + `" role="img" aria-label="` + (titleEl ? titleEl.textContent : `Chart`) + `">`);
+
+      // Vertical dashed gridlines
+      for (var t = 0; t < ticks.length; t++) {
+        var tx = padL + ((ticks[t] - minVal) / (maxVal - minVal)) * plotW;
+        svgParts.push(`<line x1="` + tx.toFixed(1) + `" y1="` + padT + `" x2="` + tx.toFixed(1) + `" y2="` + (H - padB) + `" class="gridline"/>`);
+        svgParts.push(`<text x="` + tx.toFixed(1) + `" y="` + (H - 10) + `" text-anchor="middle" class="axis-label">` + ticks[t] + unit + `</text>`);
+      }
+
+      // Baseline on left
+      svgParts.push(`<line x1="` + padL + `" y1="` + padT + `" x2="` + padL + `" y2="` + (H - padB) + `" class="baseline"/>`);
+
+      // Bars
+      for (var r = 0; r < rows.length; r++) {
+        var row = rows[r];
+        var yCenter = padT + r * rowH + rowH / 2;
+        var barH = 20;
+        var yBar = yCenter - barH / 2;
+        var barW = Math.max(4, ((row.val - minVal) / (maxVal - minVal)) * plotW);
+
+        var fillVar = `var(--data-context)`;
+        var textClass = `label-ink`;
+        if (row.role === `story`) {
+          fillVar = `var(--data-1)`;
+          textClass = `label-story`;
+        } else if (row.role === `compare`) {
+          fillVar = `var(--data-2)`;
+          textClass = `label-compare`;
+        }
+
+        // Row label on left
+        svgParts.push(`<text x="` + (padL - 12) + `" y="` + (yCenter + 4) + `" text-anchor="end" class="` + textClass + `" style="font-family: var(--font-headline); font-size: 13px;">` + row.label + `</text>`);
+        // Bar track
+        svgParts.push(`<rect x="` + padL + `" y="` + yBar + `" width="` + plotW + `" height="` + barH + `" fill="var(--surface-container-low)"/>`);
+        // Value bar
+        svgParts.push(`<rect x="` + padL + `" y="` + yBar + `" width="` + barW.toFixed(1) + `" height="` + barH + `" fill="` + fillVar + `"/>`);
+        // Direct value + note
+        svgParts.push(`<text x="` + (padL + barW + 8).toFixed(1) + `" y="` + (yCenter + 4) + `" class="` + textClass + `">` + row.val + unit + `</text>`);
+        svgParts.push(`<text x="` + (padL + barW + 64).toFixed(1) + `" y="` + (yCenter + 4) + `" class="axis-label">` + row.note + `</text>`);
+      }
+
+      svgParts.push(`</svg>`);
+      container.innerHTML = svgParts.join(``);
+    }
+
+    // =========================================================================
+    // 3. CHART 2: Timing of Fixations (Section 3.5.4 / Figure 9 pattern)
+    // =========================================================================
+    function renderChart2() {
+      var container = document.getElementById(`chart2-container`);
+      if (!container) return;
+
+      var W = 860;
+      var H = 265;
+      var svg = [];
+      svg.push(`<svg viewBox="0 0 ` + W + ` ` + H + `" role="img" aria-label="1から5秒一致時間枠におけるPopupとStaticの視線比較">`);
+
+      // Two clean side-by-side panels so 1-second peak bin and 4-second matched-window total never share a misleading axis
+      // Panel A (Left): 出現直後 1.0–2.0s区間の注視開始率
+      var p1X = 56;
+      var p1W = 300;
+      var pTop = 44;
+      var pH = 175;
+      var yMax = 30;
+
+      svg.push(`<text x="` + p1X + `" y="22" class="label-ink" style="font-family: var(--font-headline); font-weight: 700; font-size: 13px;">A. 出現直後1秒間（1.0–2.0s）の注視開始率</text>`);
+      var ticks = [0, 10, 20, 30];
+      for (var t = 0; t < ticks.length; t++) {
+        var ty = pTop + pH - (ticks[t] / yMax) * pH;
+        svg.push(`<line x1="` + p1X + `" y1="` + ty.toFixed(1) + `" x2="` + (p1X + p1W) + `" y2="` + ty.toFixed(1) + `" class="` + (ticks[t] === 0 ? `baseline` : `gridline`) + `"/>`);
+        svg.push(`<text x="` + (p1X - 8) + `" y="` + (ty + 4).toFixed(1) + `" text-anchor="end" class="axis-label">` + ticks[t] + `%</text>`);
+      }
+
+      var bW = 72;
+      var hA1 = (16.6 / yMax) * pH;
+      var hA2 = (12.5 / yMax) * pH;
+      svg.push(`<rect x="` + (p1X + 46) + `" y="` + (pTop + pH - hA1).toFixed(1) + `" width="` + bW + `" height="` + hA1.toFixed(1) + `" fill="var(--data-1)"/>`);
+      svg.push(`<text x="` + (p1X + 46 + bW / 2) + `" y="` + (pTop + pH - hA1 - 8).toFixed(1) + `" text-anchor="middle" class="label-story">16.6%</text>`);
+      svg.push(`<text x="` + (p1X + 46 + bW / 2) + `" y="` + (pTop + pH + 18) + `" text-anchor="middle" class="axis-label">Popup</text>`);
+
+      svg.push(`<rect x="` + (p1X + 166) + `" y="` + (pTop + pH - hA2).toFixed(1) + `" width="` + bW + `" height="` + hA2.toFixed(1) + `" fill="var(--data-2)"/>`);
+      svg.push(`<text x="` + (p1X + 166 + bW / 2) + `" y="` + (pTop + pH - hA2 - 8).toFixed(1) + `" text-anchor="middle" class="label-compare">12.5%</text>`);
+      svg.push(`<text x="` + (p1X + 166 + bW / 2) + `" y="` + (pTop + pH + 18) + `" text-anchor="middle" class="axis-label">Static</text>`);
+      svg.push(`<text x="` + (p1X + p1W / 2) + `" y="` + (pTop + pH + 38) + `" text-anchor="middle" class="axis-label">Popup出現直後にピークが発生</text>`);
+
+      // Panel B (Center-Right): 1.0–5.0s 一致露出時間枠での合計注視率
+      var p2X = 430;
+      var p2W = 260;
+      svg.push(`<text x="` + p2X + `" y="22" class="label-ink" style="font-family: var(--font-headline); font-weight: 700; font-size: 13px;">B. 露出一致枠（1.0–5.0s）全体</text>`);
+      for (var t2 = 0; t2 < ticks.length; t2++) {
+        var ty2 = pTop + pH - (ticks[t2] / yMax) * pH;
+        svg.push(`<line x1="` + p2X + `" y1="` + ty2.toFixed(1) + `" x2="` + (p2X + p2W) + `" y2="` + ty2.toFixed(1) + `" class="` + (ticks[t2] === 0 ? `baseline` : `gridline`) + `"/>`);
+        svg.push(`<text x="` + (p2X - 8) + `" y="` + (ty2 + 4).toFixed(1) + `" text-anchor="end" class="axis-label">` + ticks[t2] + `%</text>`);
+      }
+
+      var hB1 = (26.0 / yMax) * pH;
+      var hB2 = (23.5 / yMax) * pH;
+      svg.push(`<rect x="` + (p2X + 34) + `" y="` + (pTop + pH - hB1).toFixed(1) + `" width="` + bW + `" height="` + hB1.toFixed(1) + `" fill="var(--data-1)"/>`);
+      svg.push(`<text x="` + (p2X + 34 + bW / 2) + `" y="` + (pTop + pH - hB1 - 8).toFixed(1) + `" text-anchor="middle" class="label-story">26.0%</text>`);
+      svg.push(`<text x="` + (p2X + 34 + bW / 2) + `" y="` + (pTop + pH + 18) + `" text-anchor="middle" class="axis-label">Popup</text>`);
+
+      svg.push(`<rect x="` + (p2X + 144) + `" y="` + (pTop + pH - hB2).toFixed(1) + `" width="` + bW + `" height="` + hB2.toFixed(1) + `" fill="var(--data-2)"/>`);
+      svg.push(`<text x="` + (p2X + 144 + bW / 2) + `" y="` + (pTop + pH - hB2 - 8).toFixed(1) + `" text-anchor="middle" class="label-compare">23.5%</text>`);
+      svg.push(`<text x="` + (p2X + 144 + bW / 2) + `" y="` + (pTop + pH + 18) + `" text-anchor="middle" class="axis-label">Static</text>`);
+      svg.push(`<text x="` + (p2X + p2W / 2) + `" y="` + (pTop + pH + 38) + `" text-anchor="middle" class="axis-label">注視率の差は非有意 (p = .293)</text>`);
+
+      // Right-hand summary metrics directly adjacent
+      var rx = 720;
+      svg.push(`<line x1="` + (rx - 14) + `" y1="` + pTop + `" x2="` + (rx - 14) + `" y2="` + (pTop + pH) + `" class="gridline"/>`);
+      svg.push(`<rect x="` + rx + `" y="` + (pTop + 14) + `" width="12" height="12" fill="var(--data-1)"/>`);
+      svg.push(`<text x="` + (rx + 18) + `" y="` + (pTop + 24) + `" class="label-story">Popup条件</text>`);
+      svg.push(`<text x="` + rx + `" y="` + (pTop + 44) + `" class="axis-label">出現後TFF: 1.13s</text>`);
+      svg.push(`<text x="` + rx + `" y="` + (pTop + 60) + `" class="axis-label">1–5s TFD: 64ms</text>`);
+      svg.push(`<text x="` + rx + `" y="` + (pTop + 76) + `" class="axis-label">1–5s FC: 0.47回</text>`);
+
+      svg.push(`<rect x="` + rx + `" y="` + (pTop + 106) + `" width="12" height="12" fill="var(--data-2)"/>`);
+      svg.push(`<text x="` + (rx + 18) + `" y="` + (pTop + 116) + `" class="label-compare">Static条件</text>`);
+      svg.push(`<text x="` + rx + `" y="` + (pTop + 136) + `" class="axis-label">出現後TFF: 1.87s</text>`);
+      svg.push(`<text x="` + rx + `" y="` + (pTop + 152) + `" class="axis-label">1–5s TFD: 50ms</text>`);
+      svg.push(`<text x="` + rx + `" y="` + (pTop + 168) + `" class="axis-label">1–5s FC: 0.40回</text>`);
+
+      svg.push(`</svg>`);
+      container.innerHTML = svg.join(``);
+    }
+
+    // =========================================================================
+    // 4. CHART 3: Survey Factors Q11 (Horizontal Bar Chart)
+    // =========================================================================
+    function renderChart3() {
+      var container = document.getElementById(`chart3-container`);
+      if (!container) return;
+
+      var W = 820;
+      var H = 260;
+      var padL = 190;
+      var padR = 120;
+      var padT = 20;
+      var padB = 34;
+      var plotW = W - padL - padR;
+
+      var items = [
+        { label: `ブランド（Q11）`, pct: 79.2, n: 19, role: `compare` },
+        { label: `直感・第一印象`, pct: 70.8, n: 17, role: `compare` },
+        { label: `デザイン・見た目`, pct: 70.8, n: 17, role: `context` },
+        { label: `商品説明`, pct: 54.2, n: 13, role: `context` },
+        { label: `他商品との比較`, pct: 50.0, n: 12, role: `context` },
+        { label: `エコラベル`, pct: 20.8, n: 5, role: `story` }
+      ];
+
+      var rowH = (H - padT - padB) / items.length;
+      var ticks = [0, 25, 50, 75, 100];
+      var svg = [];
+      svg.push(`<svg viewBox="0 0 ` + W + ` ` + H + `" role="img" aria-label="WTP決定要因のアンケート結果">`);
+
+      for (var t = 0; t < ticks.length; t++) {
+        var tx = padL + (ticks[t] / 100) * plotW;
+        svg.push(`<line x1="` + tx.toFixed(1) + `" y1="` + padT + `" x2="` + tx.toFixed(1) + `" y2="` + (H - padB) + `" class="gridline"/>`);
+        svg.push(`<text x="` + tx.toFixed(1) + `" y="` + (H - 10) + `" text-anchor="middle" class="axis-label">` + ticks[t] + `%</text>`);
+      }
+      svg.push(`<line x1="` + padL + `" y1="` + padT + `" x2="` + padL + `" y2="` + (H - padB) + `" class="baseline"/>`);
+
+      for (var i = 0; i < items.length; i++) {
+        var it = items[i];
+        var yc = padT + i * rowH + rowH / 2;
+        var bh = 18;
+        var bw = (it.pct / 100) * plotW;
+        var fill = `var(--data-context)`;
+        var cls = `label-ink`;
+        if (it.role === `story`) {
+          fill = `var(--data-1)`;
+          cls = `label-story`;
+        } else if (it.role === `compare`) {
+          fill = `var(--data-2)`;
+          cls = `label-compare`;
+        }
+
+        svg.push(`<text x="` + (padL - 12) + `" y="` + (yc + 4) + `" text-anchor="end" class="` + cls + `" style="font-family: var(--font-headline); font-size: 13px;">` + it.label + `</text>`);
+        svg.push(`<rect x="` + padL + `" y="` + (yc - bh / 2) + `" width="` + plotW + `" height="` + bh + `" fill="var(--surface-container-low)"/>`);
+        svg.push(`<rect x="` + padL + `" y="` + (yc - bh / 2) + `" width="` + bw.toFixed(1) + `" height="` + bh + `" fill="` + fill + `"/>`);
+        svg.push(`<text x="` + (padL + bw + 8).toFixed(1) + `" y="` + (yc + 4) + `" class="` + cls + `">` + it.pct + `% (` + it.n + `名)</text>`);
+      }
+
+      svg.push(`</svg>`);
+      container.innerHTML = svg.join(``);
+    }
+
+    // Initialize on load
+    document.addEventListener(`DOMContentLoaded`, function() {
+      renderSimulator();
+      renderChart1();
+      renderChart2();
+      renderChart3();
+    });
+  </script>
+</body>
+</html>
